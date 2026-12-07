@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexPrep AI — Educational Testing & Admissions Chatbot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">AP</div>
+        <div>
+          <h1>ApexPrep Testing &amp; Admissions AI</h1>
+          <p class="brand-sub">University Admission Tests · Entry Tests · Competitive Exams</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="engineBadge" class="badge badge-engine" title="Active AI Engine">
+          <span class="dot"></span>
+          <span id="engineBadgeText">KB Semantic Engine</span>
+        </span>
+        <button id="btnOpenKB" class="btn btn-secondary" type="button">Knowledge Base</button>
+        <button id="btnOpenSettings" class="btn btn-secondary" type="button">AI Settings</button>
+        <button id="btnResetChat" class="btn btn-outline" type="button">New Chat</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="workspace">
+      <!-- Left Sidebar: Student Context & Service Guidance -->
+      <aside class="sidebar" id="sidebar">
+        <section class="card context-card">
+          <div class="card-header">
+            <h2>Your Exam Profile</h2>
+            <button id="btnToggleEditProfile" class="link-btn" type="button">Edit</button>
+          </div>
+          <p class="card-hint">
+            Tracked across our conversation to tailor test info &amp; answer length.
+          </p>
+
+          <dl class="context-list" id="contextDisplay">
+            <div class="context-item">
+              <dt>Program</dt>
+              <dd id="ctxProgram" class="unfilled">Not specified yet</dd>
+            </div>
+            <div class="context-item">
+              <dt>University</dt>
+              <dd id="ctxUniversity" class="unfilled">Not specified yet</dd>
+            </div>
+            <div class="context-item">
+              <dt>Paper Duration</dt>
+              <dd id="ctxDuration" class="unfilled">Not specified yet</dd>
+            </div>
+            <div class="context-item">
+              <dt>Answer Length</dt>
+              <dd id="ctxAnswerStyle" class="style-pill style-neutral">Standard (Default)</dd>
+            </div>
+          </dl>
+
+          <form id="profileEditForm" class="profile-form hidden">
+            <label>
+              Program
+              <select id="editProgramSelect">
+                <option value="">-- Select Program --</option>
+              </select>
+            </label>
+            <label>
+              University Name
+              <input id="editUniversityInput" type="text" placeholder="e.g., NUST, LUMS, AKU, MIT" />
+            </label>
+            <label>
+              Question Paper Duration (minutes)
+              <input id="editDurationInput" type="number" min="15" max="600" placeholder="e.g., 60, 120, 180" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+              <button type="button" id="btnCancelProfile" class="btn btn-secondary btn-sm">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Quick Topics</h2>
+          </div>
+          <div class="topic-buttons">
+            <button class="topic-btn" data-prompt="What test preparation programs do you offer?">Available Programs</button>
+            <button class="topic-btn" data-prompt="What are the fee structures, installments, and scholarships?">Fee Structure &amp; Aid</button>
+            <button class="topic-btn" data-prompt="What are the batch schedules and upcoming start dates?">Schedules &amp; Dates</button>
+            <button class="topic-btn" data-prompt="What are the admission requirements and eligibility criteria?">Admission Requirements</button>
+            <button class="topic-btn" data-prompt="What is the step-by-step registration procedure?">Registration Steps</button>
+            <button class="topic-btn" data-prompt="Show frequently asked questions about online classes and mocks.">FAQs</button>
+            <button class="topic-btn topic-muted" data-prompt="Can you help me get a student visa or predict tomorrow's weather?">Test Unsupported Query</button>
+          </div>
+        </section>
+
+        <section class="card services-card">
+          <div class="card-header">
+            <h2>Recommended Services</h2>
+          </div>
+          <div id="recommendedServices" class="services-list">
+            <p class="card-hint">Tell me your target program to see tailored prep courses and mock packages.</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Chat Area -->
+      <main class="chat-panel">
+        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+        <div class="composer-wrap">
+          <div id="suggestionBar" class="suggestion-bar"></div>
+          <form id="chatForm" class="composer">
+            <textarea
+              id="userInput"
+              rows="2"
+              placeholder="Ask about test prep programs, fees, schedules, requirements, or enter your program, university &amp; paper duration..."
+              required
+            ></textarea>
+            <button id="btnSend" class="btn btn-primary send-btn" type="submit">Send</button>
+          </form>
+          <div class="composer-meta">
+            <span>Press <strong>Enter</strong> to send · <strong>Shift + Enter</strong> for new line</span>
+            <span id="statusHint">Grounded strictly in ApexPrep Custom Knowledge Base</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Knowledge Base Modal -->
+  <div id="kbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
+    <div class="modal-backdrop" data-close="kbModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="kbModalTitle">Custom Knowledge Base Explorer</h2>
+          <p class="modal-sub">Browse all business information or add custom entries to test live retrieval.</p>
+        </div>
+        <button class="icon-close" type="button" data-close="kbModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="kb-tabs">
+          <button class="kb-tab active" data-tab="programs">Programs</button>
+          <button class="kb-tab" data-tab="universities">Universities</button>
+          <button class="kb-tab" data-tab="fees">Fees &amp; Registration</button>
+          <button class="kb-tab" data-tab="faqs">FAQs</button>
+          <button class="kb-tab" data-tab="custom">+ Add Custom Entry</button>
+        </div>
+        <div id="kbTabContent" class="kb-tab-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">AI Engine Settings</h2>
+          <p class="modal-sub">Runs 100% offline with the built-in Knowledge Base AI, or optionally connect Gemini API.</p>
+        </div>
+        <button class="icon-close" type="button" data-close="settingsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="settingsForm" class="settings-form">
+          <label>
+            Engine Mode
+            <select id="settingMode">
+              <option value="local">KB Semantic Engine (Built-in, Offline Ready)</option>
+              <option value="gemini">Gemini Live AI (API Key + KB RAG Grounding)</option>
+            </select>
+          </label>
+          <div id="geminiFields" class="hidden">
+            <label>
+              Gemini API Key (stored only in your browser localStorage)
+              <input id="settingApiKey" type="password" placeholder="AIza..." autocomplete="off" />
+            </label>
+            <label>
+              Gemini Model
+              <select id="settingModel">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" class="btn btn-secondary" data-close="settingsModal">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="knowledge-base.js"></script>
+  <script src="chatbot-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
